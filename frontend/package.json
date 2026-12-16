@@ -1,0 +1,27 @@
+{
+  "name": "cloudcost-analyzer-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:app": "vite --config vite.config.ts --configLoader runner --host 0.0.0.0",
+    "build": "tsc --noEmit -p tsconfig.app.json && vite --config vite.config.ts --configLoader runner build",
+    "preview": "vite preview --configLoader runner"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^5.1.4",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "react-router": "8.3.0",
+    "typescript": "^5.6.3",
+    "vite": "^7.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.10",
+    "@types/react-dom": "^19.2.3",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.14"
+  }
+}

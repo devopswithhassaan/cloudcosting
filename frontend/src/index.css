@@ -1,0 +1,108 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  background: #ffffff;
+  color: #202123;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scrollbar-color: #cbd5e1 #f7f7f8; scrollbar-width: thin; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: #ffffff; color: #202123; cursor: default; caret-color: transparent; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: #f7f7f8; }
+::-webkit-scrollbar-thumb { border: 3px solid #f7f7f8; border-radius: 999px; background: #cbd5e1; }
+::-webkit-scrollbar-thumb:hover { background: #98a2b3; }
+
+h1, h2, h3, .display-font { font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; }
+button, input, select { font: inherit; }
+button, a, [role="button"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+input, textarea, [contenteditable="true"] { cursor: text; caret-color: auto; }
+select { cursor: pointer; caret-color: auto; }
+::selection { background: rgba(16, 163, 127, .2); color: #202123; }
+
+@layer components {
+  .card { @apply rounded-xl border; border-color: #e5e7eb; background: #ffffff; box-shadow: 0 8px 28px rgba(15, 23, 42, .06); }
+  .surface-hover { @apply transition duration-200; }
+  .surface-hover:hover { border-color: #cbd5e1; background: #f9fafb; }
+  .field { @apply w-full rounded-lg border px-4 py-3 outline-none transition focus:ring-2; border-color: #d0d5dd; background: #ffffff; color: #202123; }
+  .field::placeholder { color: #98a2b3; }
+  .field:focus { border-color: #10a37f; --tw-ring-color: rgba(16, 163, 127, .14); }
+  .primary-button { @apply inline-flex items-center justify-center rounded-lg px-5 py-3 font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50; background: #10a37f; }
+  .primary-button:hover { background: #0d8f70; }
+  .secondary-button { @apply inline-flex items-center justify-center rounded-lg border px-4 py-2.5 font-semibold transition; border-color: #d0d5dd; background: #ffffff; color: #344054; }
+  .secondary-button:hover { border-color: #98a2b3; background: #f7f7f8; }
+  .eyebrow { @apply text-[11px] font-bold uppercase tracking-[0.18em]; color: #0d8f70; }
+  .pill { @apply inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold; border-color: #e5e7eb; background: #f7f7f8; color: #667085; }
+}
+
+/*
+ * Light-theme compatibility for existing Tailwind utility markup.
+ * Keeping these mappings centralized prevents page-specific theme drift while
+ * components are incrementally migrated to semantic design tokens.
+ */
+[class~="text-white"] { color: #101828 !important; }
+[class~="text-slate-100"],
+[class~="text-slate-200"] { color: #344054 !important; }
+[class~="text-slate-300"] { color: #475467 !important; }
+[class~="text-slate-400"],
+[class~="text-slate-500"] { color: #667085 !important; }
+[class~="text-slate-600"] { color: #98a2b3 !important; }
+[class~="text-slate-700"] { color: #d0d5dd !important; }
+[class~="text-emerald-100"],
+[class~="text-emerald-300"],
+[class~="text-emerald-400"],
+[class~="text-cyan"] { color: #0d8f70 !important; }
+
+[class~="bg-[#0b1220]"] { background-color: #ffffff !important; }
+[class~="bg-[#080d17]"] { background-color: #f7f7f8 !important; }
+[class~="bg-[#080d17]/95"] { background-color: rgba(255, 255, 255, .95) !important; }
+[class~="bg-[#080d17]/85"] { background-color: rgba(15, 23, 42, .48) !important; }
+[class~="bg-[#0f172a]"],
+[class~="bg-slate-800"],
+[class~="bg-[#334155]"] { background-color: #f7f7f8 !important; }
+[class~="bg-[#111827]"] { background-color: #ffffff !important; }
+[class~="bg-black/30"] { background-color: #f7f7f8 !important; }
+
+[class~="border-[#334155]"],
+[class~="border-slate-600"] { border-color: #e5e7eb !important; }
+[class*="border-white/"] { border-color: #e5e7eb !important; }
+
+[class~="hover:bg-[#0f172a]"]:hover,
+[class~="hover:bg-[#111827]"]:hover,
+[class~="hover:bg-slate-800"]:hover { background-color: #f2f4f7 !important; }
+[class~="hover:text-white"]:hover { color: #101828 !important; }
+[class~="hover:text-emerald-200"]:hover,
+[class~="hover:text-emerald-300"]:hover { color: #067647 !important; }
+
+[class~="text-[#ff9c87]"],
+[class~="text-[#f49a89]"] { color: #b42318 !important; }
+[class~="text-[#f2c777]"] { color: #936200 !important; }
+[class~="text-[#7cc7ed]"] { color: #026aa2 !important; }
+[class~="bg-[#ff9c87]/10"],
+[class~="bg-[#f49a89]/10"],
+[class~="bg-[#f49a89]/15"] { background-color: #fef3f2 !important; }
+[class~="bg-[#f2c777]/10"] { background-color: #fffaeb !important; }
+[class~="bg-[#7cc7ed]/10"] { background-color: #eff8ff !important; }
+
+@media print {
+  @page { margin: 14mm; }
+  body { background: #ffffff !important; }
+  aside,
+  header,
+  [data-no-print] { display: none !important; }
+  main { margin: 0 !important; padding: 0 !important; }
+  .report-page { color: #101828; }
+  .report-page .card {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .report-page details > * { display: block !important; }
+  .report-page details > summary { display: none !important; }
+}

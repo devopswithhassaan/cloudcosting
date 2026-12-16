@@ -1,0 +1,173 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  CloudCost Analyzer secure read-only FinOps inventory, utilization, pricing,
+  lifecycle, commitment, and rightsizing connection (template v4).
+
+Parameters:
+  CloudCostBackendRoleArn:
+    Type: String
+    AllowedPattern: '^arn:(aws|aws-us-gov|aws-cn):iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]+$'
+  ExternalId:
+    Type: String
+    MinLength: 46
+    MaxLength: 46
+    AllowedPattern: '^cloudcost-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+    NoEcho: true
+  RoleName:
+    Type: String
+    Default: CloudCostReadOnlyRole
+    AllowedPattern: '^[A-Za-z0-9+=,.@_-]{1,64}$'
+
+Resources:
+  CloudCostReadOnlyRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Ref RoleName
+      Description: Read-only AWS inventory and cost visibility for CloudCost Analyzer.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudCostWithExternalId
+            Effect: Allow
+            Principal:
+              AWS: !Ref CloudCostBackendRoleArn
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                sts:ExternalId: !Ref ExternalId
+      Policies:
+        - PolicyName: CloudCostInventoryReadOnlyV4
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: CostExplorerRead
+                Effect: Allow
+                Action:
+                  - ce:GetCostAndUsage
+                  - ce:GetCostForecast
+                  - ce:GetDimensionValues
+                  - ce:GetTags
+                  - ce:GetSavingsPlansPurchaseRecommendation
+                  - ce:GetReservationPurchaseRecommendation
+                Resource: '*'
+              - Sid: CloudWatchRead
+                Effect: Allow
+                Action:
+                  - cloudwatch:DescribeAlarms
+                  - cloudwatch:DescribeAlarmsForMetric
+                  - cloudwatch:GetMetricData
+                  - cloudwatch:GetMetricStatistics
+                  - cloudwatch:ListMetrics
+                  - logs:DescribeLogGroups
+                Resource: '*'
+              - Sid: EC2Read
+                Effect: Allow
+                Action:
+                  - ec2:Describe*
+                Resource: '*'
+              - Sid: AutoScalingRead
+                Effect: Allow
+                Action:
+                  - autoscaling:DescribeAutoScalingGroups
+                  - autoscaling:DescribePolicies
+                  - autoscaling:DescribeScheduledActions
+                Resource: '*'
+              - Sid: RDSRead
+                Effect: Allow
+                Action:
+                  - rds:Describe*
+                  - rds:ListTagsForResource
+                Resource: '*'
+              - Sid: LoadBalancerRead
+                Effect: Allow
+                Action:
+                  - elasticloadbalancing:Describe*
+                Resource: '*'
+              - Sid: S3Read
+                Effect: Allow
+                Action:
+                  - s3:GetLifecycleConfiguration
+                  - s3:GetBucketLocation
+                  - s3:GetBucketPolicyStatus
+                  - s3:GetBucketTagging
+                  - s3:GetBucketVersioning
+                  - s3:GetIntelligentTieringConfiguration
+                  - s3:ListAllMyBuckets
+                  - s3:ListBucket
+                  - s3:ListBucketMultipartUploads
+                  - s3:ListBucketVersions
+                Resource: '*'
+              - Sid: LambdaRead
+                Effect: Allow
+                Action:
+                  - lambda:GetFunction
+                  - lambda:GetFunctionConfiguration
+                  - lambda:ListFunctions
+                  - lambda:ListProvisionedConcurrencyConfigs
+                  - lambda:ListTags
+                Resource: '*'
+              - Sid: ContainerRead
+                Effect: Allow
+                Action:
+                  - ecs:DescribeClusters
+                  - ecs:DescribeServices
+                  - ecs:DescribeTasks
+                  - ecs:ListClusters
+                  - ecs:ListServices
+                  - ecs:ListTagsForResource
+                  - ecs:ListTasks
+                  - eks:DescribeCluster
+                  - eks:DescribeClusterVersions
+                  - eks:DescribeNodegroup
+                  - eks:ListClusters
+                  - eks:ListNodegroups
+                  - kafka:DescribeClusterV2
+                  - kafka:ListClustersV2
+                  - kafka:ListNodes
+                Resource: '*'
+              - Sid: ECRRead
+                Effect: Allow
+                Action:
+                  - ecr:DescribeImages
+                  - ecr:DescribeRepositories
+                  - ecr:GetLifecyclePolicy
+                Resource: '*'
+              - Sid: TransferFamilyRead
+                Effect: Allow
+                Action:
+                  - transfer:DescribeServer
+                  - transfer:ListServers
+                Resource: '*'
+              - Sid: ComputeOptimizerRead
+                Effect: Allow
+                Action:
+                  - compute-optimizer:GetEBSVolumeRecommendations
+                  - compute-optimizer:GetEC2InstanceRecommendations
+                  - compute-optimizer:GetEnrollmentStatus
+                  - compute-optimizer:GetRecommendationPreferences
+                  - compute-optimizer:GetLambdaFunctionRecommendations
+                  - compute-optimizer:GetRDSDatabaseRecommendations
+                Resource: '*'
+              - Sid: CallerIdentity
+                Effect: Allow
+                Action:
+                  - sts:GetCallerIdentity
+                Resource: '*'
+              - Sid: PublicPricingRead
+                Effect: Allow
+                Action:
+                  - pricing:GetProducts
+                Resource: '*'
+      Tags:
+        - Key: cloudcost:managed
+          Value: 'true'
+        - Key: cloudcost:template-version
+          Value: v4
+
+Outputs:
+  RoleArn:
+    Description: Paste this role ARN into CloudCost Analyzer to verify the connection.
+    Value: !GetAtt CloudCostReadOnlyRole.Arn
+  TemplateVersion:
+    Value: v4

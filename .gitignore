@@ -1,0 +1,15 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+
+# node / build output
+node_modules/
+dist/
+*.tsbuildinfo

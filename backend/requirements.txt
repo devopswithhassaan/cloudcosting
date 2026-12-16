@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+openai
+python-dotenv
+asyncpg
+websockets
+PyJWT
+cryptography
+boto3

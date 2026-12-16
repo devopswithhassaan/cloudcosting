@@ -1,0 +1,145 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  CloudCost Analyzer secure read-only inventory, utilization, cost, and public
+  pricing connection (template v2).
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label:
+          default: CloudCost connection
+        Parameters:
+          - CloudCostBackendRoleArn
+          - ExternalId
+          - RoleName
+
+Parameters:
+  CloudCostBackendRoleArn:
+    Type: String
+    Description: The CloudCost backend IAM role ARN supplied by CloudCost.
+    AllowedPattern: '^arn:(aws|aws-us-gov|aws-cn):iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]+$'
+    ConstraintDescription: Must be a valid IAM role ARN.
+  ExternalId:
+    Type: String
+    Description: The unique External ID supplied for this CloudCost connection.
+    MinLength: 46
+    MaxLength: 46
+    AllowedPattern: '^cloudcost-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+    NoEcho: true
+    ConstraintDescription: Must be the CloudCost-generated External ID.
+  RoleName:
+    Type: String
+    Default: CloudCostReadOnlyRole
+    AllowedPattern: '^[A-Za-z0-9+=,.@_-]{1,64}$'
+    Description: Name for the role CloudCost will assume.
+
+Resources:
+  CloudCostReadOnlyRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Ref RoleName
+      Description: Read-only AWS inventory and cost visibility for CloudCost.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudCostWithExternalId
+            Effect: Allow
+            Principal:
+              AWS: !Ref CloudCostBackendRoleArn
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                sts:ExternalId: !Ref ExternalId
+      Policies:
+        - PolicyName: CloudCostInventoryReadOnlyV2
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: CostExplorerRead
+                Effect: Allow
+                Action:
+                  - ce:GetCostAndUsage
+                  - ce:GetCostForecast
+                  - ce:GetDimensionValues
+                  - ce:GetTags
+                Resource: '*'
+              - Sid: CloudWatchRead
+                Effect: Allow
+                Action:
+                  - cloudwatch:DescribeAlarms
+                  - cloudwatch:DescribeAlarmsForMetric
+                  - cloudwatch:GetMetricData
+                  - cloudwatch:GetMetricStatistics
+                  - cloudwatch:ListMetrics
+                Resource: '*'
+              - Sid: EC2Read
+                Effect: Allow
+                Action:
+                  - ec2:Describe*
+                Resource: '*'
+              - Sid: RDSRead
+                Effect: Allow
+                Action:
+                  - rds:Describe*
+                  - rds:ListTagsForResource
+                Resource: '*'
+              - Sid: LoadBalancerRead
+                Effect: Allow
+                Action:
+                  - elasticloadbalancing:Describe*
+                Resource: '*'
+              - Sid: S3Read
+                Effect: Allow
+                Action:
+                  - s3:GetBucketIntelligentTieringConfiguration
+                  - s3:GetBucketLifecycleConfiguration
+                  - s3:GetBucketLocation
+                  - s3:GetBucketPolicyStatus
+                  - s3:GetBucketTagging
+                  - s3:GetBucketVersioning
+                  - s3:ListAllMyBuckets
+                  - s3:ListBucket
+                Resource: '*'
+              - Sid: LambdaRead
+                Effect: Allow
+                Action:
+                  - lambda:GetFunction
+                  - lambda:GetFunctionConfiguration
+                  - lambda:ListFunctions
+                  - lambda:ListTags
+                Resource: '*'
+              - Sid: ECSRead
+                Effect: Allow
+                Action:
+                  - ecs:DescribeClusters
+                  - ecs:DescribeServices
+                  - ecs:DescribeTasks
+                  - ecs:ListClusters
+                  - ecs:ListServices
+                  - ecs:ListTagsForResource
+                  - ecs:ListTasks
+                Resource: '*'
+              - Sid: CallerIdentity
+                Effect: Allow
+                Action:
+                  - sts:GetCallerIdentity
+                Resource: '*'
+              - Sid: PublicPricingRead
+                Effect: Allow
+                Action:
+                  - pricing:GetProducts
+                Resource: '*'
+      Tags:
+        - Key: cloudcost:managed
+          Value: 'true'
+        - Key: cloudcost:template-version
+          Value: v2
+
+Outputs:
+  RoleArn:
+    Description: Paste this role ARN into CloudCost to verify the connection.
+    Value: !GetAtt CloudCostReadOnlyRole.Arn
+  TemplateVersion:
+    Description: CloudCost permission-template version.
+    Value: v2
