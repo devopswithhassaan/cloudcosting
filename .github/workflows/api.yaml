@@ -28,7 +28,7 @@ jobs:
 
       - name: Build Docker image
         run: |
-          cd frontend
+          cd backend
           docker build -t $IMAGE_NAME:${{ github.sha }} .
 
       # - name: Scan Docker image with Trivy
@@ -41,7 +41,7 @@ jobs:
 
       - name: Push Docker image
         run: |
-          cd frontend
+          cd backend
           echo "Pushing image $IMAGE_NAME:${{ github.sha }}"
           docker push $IMAGE_NAME:${{ github.sha }}
           echo "Docker image pushed successfully"
